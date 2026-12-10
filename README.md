@@ -1,5 +1,5 @@
 # CampusCare – Campus Incident Management
-Demo Link: https://canva.link/tjj2sxmqzkeclse
+Demo Link: https://www.youtube.com/watch?v=mJuGMIp83zg
 A Flutter app for reporting campus incidents. Students report problems
 (with an optional photo) and follow their progress. Staff triage, prioritise and
 resolve them. Firebase Authentication handles sign-in, Cloud Firestore stores
