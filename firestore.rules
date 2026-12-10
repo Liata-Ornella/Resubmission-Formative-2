@@ -1,0 +1,129 @@
+rules_version = '2';
+
+// CampusCare Firestore security rules.
+// Deploy with:  firebase deploy --only firestore:rules
+//
+// Principles:
+//  * Every request must be signed in.
+//  * Students can only create and read THEIR OWN reports.
+//  * Only staff can read all reports and change status/priority.
+//  * Nobody can delete reports from the app (audit trail).
+//  * Nobody can make themselves staff: new profiles must have role "student";
+//    staff are promoted by an administrator in the Firebase console.
+//  * Field types and lengths are validated to match the app's form limits.
+//  * Self-registered students must use an @alustudent.com email, and the app
+//    (auth_gate.dart) blocks access until that address is verified.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------------------------------------------------------- helpers
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isStaff() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'staff';
+    }
+
+    function isText(value, minLen, maxLen) {
+      return value is string && value.size() >= minLen && value.size() <= maxLen;
+    }
+
+    // Self-registered students must use the university's email domain. This
+    // mirrors the check in the app so it cannot be bypassed by calling
+    // Firestore directly instead of going through the app.
+    function isAluEmail(value) {
+      return value is string && value.matches('^[^@\\s]+@alustudent[.]com$');
+    }
+
+    function validStatus(value) {
+      return value in ['submitted', 'under review', 'in progress', 'resolved'];
+    }
+
+    function validPriority(value) {
+      return value in ['low', 'medium', 'high', 'urgent'];
+    }
+
+    function validCategory(value) {
+      return value in ['Safety', 'Security', 'Health', 'Infrastructure', 'Harassment', 'Other'];
+    }
+
+    function validImageUrl(value) {
+      return value == null
+        || (value is string && value.matches('^https://res[.]cloudinary[.]com/.*'));
+    }
+
+    // ---------------------------------------------------------- users
+    match /users/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isStaff());
+
+      allow create: if signedIn()
+        && request.auth.uid == uid
+        && request.resource.data.uid == uid
+        && request.resource.data.role == 'student'
+        && isText(request.resource.data.fullName, 1, 100)
+        && isAluEmail(request.resource.data.email);
+
+      // A user may only change their own name — never their role.
+      allow update: if signedIn()
+        && request.auth.uid == uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['fullName'])
+        && isText(request.resource.data.fullName, 1, 100);
+
+      allow delete: if false;
+    }
+
+    // ---------------------------------------------------------- incidents
+    match /incidents/{incidentId} {
+      allow read: if isStaff()
+        || (signedIn() && resource.data.reportedBy == request.auth.uid);
+
+      allow create: if signedIn()
+        && request.resource.data.reportedBy == request.auth.uid
+        && request.resource.data.id == incidentId
+        && request.resource.data.status == 'submitted'
+        && validCategory(request.resource.data.category)
+        && validPriority(request.resource.data.priority)
+        && isText(request.resource.data.title, 5, 100)
+        && isText(request.resource.data.description, 15, 2000)
+        && isText(request.resource.data.location, 1, 120)
+        && isText(request.resource.data.reporterName, 1, 100)
+        && request.resource.data.isAnonymous is bool
+        && validImageUrl(request.resource.data.imageUrl)
+        && request.resource.data.createdAt == request.time;
+
+      // Staff may change ONLY the workflow fields, never what the student wrote.
+      allow update: if isStaff()
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['status', 'priority', 'staffNote', 'lastUpdatedBy',
+                       'lastUpdatedByName', 'updatedAt'])
+        && validStatus(request.resource.data.status)
+        && validPriority(request.resource.data.priority)
+        && request.resource.data.lastUpdatedBy == request.auth.uid
+        && request.resource.data.updatedAt == request.time;
+
+      allow delete: if false;
+
+      // ------------------------------------------------ status history
+      match /updates/{updateId} {
+        allow read: if isStaff()
+          || (signedIn()
+              && get(/databases/$(database)/documents/incidents/$(incidentId)).data.reportedBy
+                 == request.auth.uid);
+
+        allow create: if isStaff()
+          && request.resource.data.updatedBy == request.auth.uid
+          && validStatus(request.resource.data.status)
+          && validPriority(request.resource.data.priority)
+          && (request.resource.data.note == null || isText(request.resource.data.note, 1, 500))
+          && request.resource.data.createdAt == request.time;
+
+        // History is append-only.
+        allow update, delete: if false;
+      }
+    }
+  }
+}

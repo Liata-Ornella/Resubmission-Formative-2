@@ -1,0 +1,15 @@
+digraph G { rankdir=LR; graph[fontname="Inter", pad=0.3, nodesep=0.5, ranksep=1.0]; node[fontname="Inter", fontsize=10, shape=plaintext]; edge[color="#5b6b82", fontname="Inter", fontsize=9];
+ users[label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="5" color="#7d8da3"><tr><td bgcolor="#dbe7f7"><b>users</b>/{uid}</td></tr>
+ <tr><td align="left">uid : string (PK = Auth UID)</td></tr><tr><td align="left">fullName : string (1–100)</td></tr><tr><td align="left">email : string</td></tr>
+ <tr><td align="left">role : "student" | "staff"</td></tr><tr><td align="left">createdAt : timestamp</td></tr></table>>];
+ inc[label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="5" color="#7d8da3"><tr><td bgcolor="#e6dcf5"><b>incidents</b>/{id}</td></tr>
+ <tr><td align="left">id : string (PK)</td></tr><tr><td align="left">title : string (5–100)</td></tr><tr><td align="left">description : string (15–2000)</td></tr>
+ <tr><td align="left">category : enum (6 values)</td></tr><tr><td align="left">location : string (1–120)</td></tr><tr><td align="left">status : enum (4 values)</td></tr>
+ <tr><td align="left">priority : low|medium|high|urgent</td></tr><tr><td align="left">reportedBy : uid (FK → users)</td></tr><tr><td align="left">reporterName : string</td></tr>
+ <tr><td align="left">isAnonymous : bool</td></tr><tr><td align="left">imageUrl : Cloudinary URL | null</td></tr><tr><td align="left">staffNote, lastUpdatedBy, lastUpdatedByName</td></tr>
+ <tr><td align="left">createdAt, updatedAt : timestamp</td></tr></table>>];
+ upd[label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="5" color="#7d8da3"><tr><td bgcolor="#dcf3e3"><b>incidents/{id}/updates</b>/{updateId}</td></tr>
+ <tr><td align="left">status : enum</td></tr><tr><td align="left">priority : enum</td></tr><tr><td align="left">note : string (≤500) | null</td></tr>
+ <tr><td align="left">updatedBy : uid (FK → users, staff)</td></tr><tr><td align="left">updatedByName : string</td></tr><tr><td align="left">createdAt : timestamp</td></tr></table>>];
+ users->inc[label="reports  1 : N"]; inc->upd[label="history  1 : N"]; users->upd[label="writes (staff)  1 : N", style=dashed];
+}

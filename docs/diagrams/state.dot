@@ -1,0 +1,6 @@
+digraph G { rankdir=LR; graph[fontname="Inter", pad=0.3, nodesep=0.35, ranksep=0.6]; node[fontname="Inter", fontsize=10, shape=box, style="rounded,filled", fillcolor="#ffffff", color="#7d8da3"]; edge[color="#5b6b82", fontname="Inter", fontsize=9];
+ fa[label="Firebase Auth\nauthStateChanges()", shape=cylinder, fillcolor="#ffe9c7"]; up[label="users/{uid}\nsnapshots()", shape=cylinder, fillcolor="#ffe9c7"]; inc[label="incidents\nsnapshots()", shape=cylinder, fillcolor="#ffe9c7"];
+ ap[label="AuthProvider\n(ChangeNotifier)", fillcolor="#f2ecfb"]; px[label="ChangeNotifierProxyProvider\nupdate → bindUser(user)", fillcolor="#fbf6e9"]; ip[label="IncidentProvider\n(ChangeNotifier)", fillcolor="#f2ecfb"];
+ g[label="AuthGate\ncontext.watch"]; d[label="Dashboards & list\ncontext.watch"]; a[label="User action\ncontext.read().method()", fillcolor="#eef3fb"];
+ fa->ap; up->ap; ap->px->ip; inc->ip; ap->g[label="notifyListeners"]; ip->d[label="notifyListeners"]; a->ap[label="login / logout"]; a->ip[label="setQuery / filters"];
+}

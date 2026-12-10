@@ -1,0 +1,25 @@
+{
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "campuscare-a08d4",
+          "appId": "1:1074893063347:android:b3fd704f6cf28419c01cc6",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "campuscare-a08d4",
+          "configurations": {
+            "android": "1:1074893063347:android:b3fd704f6cf28419c01cc6"
+          }
+        }
+      }
+    }
+  },
+  "firestore": {
+    "rules": "firestore.rules",
+    "indexes": "firestore.indexes.json"
+  }
+}

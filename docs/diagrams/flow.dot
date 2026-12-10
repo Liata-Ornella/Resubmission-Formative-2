@@ -1,0 +1,15 @@
+digraph G { graph[fontname="Inter", fontsize=11, pad=0.3, nodesep=0.35, ranksep=0.35]; node[fontname="Inter", fontsize=10, shape=box, style="rounded,filled", fillcolor="#ffffff", color="#7d8da3"]; edge[color="#5b6b82", fontname="Inter", fontsize=9];
+ start[shape=oval, fillcolor="#dbe7f7", label="App starts"]; init[label="Initialise Firebase"]; initok[shape=diamond, label="OK?", fillcolor="#fff6dc"];
+ fail[label="Startup error screen", fillcolor="#fde2e2"]; sess[shape=diamond, label="Saved session?", fillcolor="#fff6dc"];
+ login[label="Login / Register screen"]; prof[label="Load profile (live)"]; role[shape=diamond,label="Role?",fillcolor="#fff6dc"];
+ prob[label="Profile problem screen\n(retry / log out)", fillcolor="#fde2e2"];
+ sh[label="Student dashboard", fillcolor="#dbe7f7"]; form[label="Report form\n(validate fields + photo)"]; up[shape=diamond,label="Photo upload OK?",fillcolor="#fff6dc"];
+ ask[label="Offer: submit without photo"]; save[label="Save to Firestore"]; online[shape=diamond,label="Server confirmed\nin 20 s?",fillcolor="#fff6dc"];
+ done[label="Confirmation + reference"]; queued[label="Saved offline,\nsyncs automatically"];
+ st[label="Staff dashboard", fillcolor="#e6dcf5"]; list[label="Filtered incident list"]; det[label="Live incident details"]; upd[label="Update status / priority / note\n(atomic batch)"];
+ tl[label="Student sees new status\n+ timeline instantly", fillcolor="#dcf3e3"];
+ start->init->initok; initok->fail[label="no"]; initok->sess[label="yes"]; sess->login[label="no"]; sess->prof[label="yes"]; login->prof[label="success"];
+ prof->role; role->prob[label="missing / unknown"]; role->sh[label="student"]; role->st[label="staff"];
+ sh->form->up; up->save[label="yes / no photo"]; up->ask[label="no"]; ask->save; save->online; online->done[label="yes"]; online->queued[label="no"];
+ st->list->det->upd->tl; done->tl[style=dashed, label="status changes later"];
+}

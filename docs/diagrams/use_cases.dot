@@ -1,0 +1,13 @@
+digraph G { rankdir=LR; graph[fontname="Inter", fontsize=12, pad=0.3, nodesep=0.25, ranksep=0.9]; node[fontname="Inter", fontsize=11]; edge[color="#5b6b82", fontname="Inter", fontsize=9];
+ student[shape=box, style="rounded,filled", fillcolor="#dbe7f7", label="Student"];
+ staff[shape=box, style="rounded,filled", fillcolor="#e6dcf5", label="Staff member"];
+ subgraph cluster_sys { label="CampusCare app"; style="rounded"; color="#9aa8bb";
+  node[shape=ellipse, style=filled, fillcolor="#ffffff", color="#9aa8bb"];
+  reg[label="Register / log in"]; reset[label="Reset password"];
+  report[label="Report incident\n(category, location, urgency)"]; photo[label="Attach photo\n(camera / gallery)"];
+  anon[label="Report anonymously"]; track[label="Track status &\nread staff notes"]; search[label="Search & filter reports"];
+  dash[label="View workload dashboard"]; triage[label="Change status & priority"]; note[label="Add note for student"]; logout[label="Log out"];
+ }
+ student->{reg reset report track search logout}; report->photo[style=dashed,label="<<extend>>",fontsize=9]; report->anon[style=dashed,label="<<extend>>",fontsize=9];
+ staff->{reg dash search triage logout}; triage->note[style=dashed,label="<<extend>>",fontsize=9];
+}

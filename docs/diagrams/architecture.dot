@@ -1,0 +1,13 @@
+digraph G { rankdir=TB; graph[fontname="Inter", fontsize=12, pad=0.3, nodesep=0.3, ranksep=0.45, compound=true]; node[fontname="Inter", fontsize=10, shape=box, style="rounded,filled", color="#7d8da3"]; edge[color="#5b6b82", fontname="Inter", fontsize=9];
+ subgraph cluster_ui { label="Presentation layer  (lib/screens, lib/widgets)"; style="rounded,filled"; fillcolor="#eef3fb"; color="#9aa8bb";
+   gate[label="AuthGate", fillcolor="#ffffff"]; scr[label="Auth • Student home • Report form\nStaff home • Incident list • Details", fillcolor="#ffffff"]; wid[label="Reusable widgets\nIncidentCard, StatusChip, LoadingButton,\nEmptyState, ErrorState, AppFeedback", fillcolor="#ffffff"]; }
+ subgraph cluster_state { label="State layer  (lib/providers — Provider / ChangeNotifier)"; style="rounded,filled"; fillcolor="#f2ecfb"; color="#9aa8bb";
+   ap[label="AuthProvider\nsession status, profile, role", fillcolor="#ffffff"]; ip[label="IncidentProvider\nlive list, counts, filters", fillcolor="#ffffff"]; }
+ subgraph cluster_svc { label="Service layer  (lib/services)"; style="rounded,filled"; fillcolor="#eef8f1"; color="#9aa8bb";
+   as[label="AuthService", fillcolor="#ffffff"]; is[label="IncidentService", fillcolor="#ffffff"]; us[label="ImageUploadService", fillcolor="#ffffff"]; }
+ subgraph cluster_core { label="Models & core  (lib/models, lib/core)"; style="rounded,filled"; fillcolor="#fbf6e9"; color="#9aa8bb";
+   md[label="AppUser • Incident • StatusUpdate\nIncidentStatus / Priority enums", fillcolor="#ffffff"]; cr[label="Validators • friendlyError\nTheme • formatting", fillcolor="#ffffff"]; }
+ fa[label="Firebase Auth", shape=cylinder, fillcolor="#ffe9c7"]; fs[label="Cloud Firestore\n+ security rules", shape=cylinder, fillcolor="#ffe9c7"]; cl[label="Cloudinary", shape=cylinder, fillcolor="#ffe9c7"];
+ gate->ap; scr->ip; scr->ap; scr->is[style=dashed, label=" details stream\n staff update", fontsize=9]; scr->us[style=dashed];
+ ap->as; ip->is; as->fa; as->fs; is->fs; us->cl; ip->md[style=dotted, arrowhead=none]; is->md[style=dotted, arrowhead=none];
+}
