@@ -4,6 +4,8 @@ A Flutter app for reporting campus incidents. Students report problems
 (with an optional photo) and follow their progress. Staff triage, prioritise and
 resolve them. Firebase Authentication handles sign-in, Cloud Firestore stores
 the data, and Cloudinary stores the photos.
+This is proof that it runs on the emulator. I got a new laptop to test on <img width="2558" height="1534" alt="Proof that flatter runs on android emulator" src="https://github.com/user-attachments/assets/aa37603c-1aaa-45ed-8300-ee016501fcfc" />
+
 
 ![Architecture](docs/diagrams/architecture.png)
 
